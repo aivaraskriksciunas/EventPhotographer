@@ -5,6 +5,7 @@ import { EventResponse, eventsApi } from '@/api/events';
 import { truncate } from '@/utils/helpers';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Permissions } from '@/api/auth';
 
 export default function Navbar() {
     const { t } = useTranslation();
@@ -47,15 +48,20 @@ export default function Navbar() {
 
 function AuthenticatedUserMenu() {
     const { t } = useTranslation();
+    const canCreateEvents = useAuth((state) =>
+        state.can(Permissions.Events.Create),
+    );
 
     return (
         <>
             <Link to="/events" className="nav-link">
                 {t('My events')}
             </Link>
-            <Link to="/events/new" className="nav-link">
-                {t('New event')}
-            </Link>
+            {canCreateEvents && (
+                <Link to="/events/new" className="nav-link">
+                    {t('New event')}
+                </Link>
+            )}
         </>
     );
 }

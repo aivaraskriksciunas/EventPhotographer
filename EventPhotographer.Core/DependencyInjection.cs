@@ -1,4 +1,5 @@
-﻿using EventPhotographer.Core.Features.Content;
+﻿using EventPhotographer.Core.Features.Authorization;
+using EventPhotographer.Core.Features.Content;
 using EventPhotographer.Core.Features.Emails;
 using EventPhotographer.Core.Features.Events;
 using EventPhotographer.Core.Features.MessagingIntegrations;
@@ -23,6 +24,7 @@ public static class DependencyInjection
 
     public static void AddApplicationServices(this IServiceCollection services)
     {
+        services.AddAuthorizationServices();
         services.AddEventServices();
         services.AddContentServices();
         services.AddEmailServices();

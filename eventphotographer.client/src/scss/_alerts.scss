@@ -1,0 +1,11 @@
+.alert.alert-danger {
+    background-color: var(--color-danger-background);
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+}
+
+.alert.alert-success {
+    background-color: var(--color-success-background);
+    color: var(--color-success);
+    border-color: var(--color-success);
+}

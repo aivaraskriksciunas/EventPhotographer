@@ -11,7 +11,7 @@ import { mediaApi } from '@/api/media';
 import { useShallow } from 'zustand/shallow';
 import clsx from 'clsx';
 import { AnimatePresence, motion } from 'motion/react';
-import { FileImage, Upload } from 'lucide-react';
+import { FileImage, FileX, Upload } from 'lucide-react';
 
 export default function UploadEventFilesDropzone() {
     const { t } = useTranslation();
@@ -141,6 +141,12 @@ function SingleUploadedFile({ file }: { file: UserUploadedFile }) {
                     {t('Creating thumbnail')}...
                 </div>
             );
+        } else if (file.state === 'failed') {
+            return (
+                <div className="card-image uploaded-file__image">
+                    {file.message ?? t('Unknown error')}
+                </div>
+            );
         }
 
         return (
@@ -238,7 +244,11 @@ function UploadProgressBar({
                                     {file.file.name}
                                 </div>
                                 <div className="file-upload__single-file__progress">
-                                    {Math.round(file.progress * 100)}%
+                                    {file.state == 'failed' ? (
+                                        <FileX className="text-danger" />
+                                    ) : (
+                                        Math.round(file.progress * 100) + '%'
+                                    )}
                                 </div>
                             </motion.div>
                         ))}

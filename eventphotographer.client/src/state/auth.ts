@@ -6,6 +6,7 @@ export interface AuthenticatedUser {
     name: string;
     email: string;
     emailConfirmed: boolean;
+    permissions: string[];
 }
 
 export interface AuthState {
@@ -18,6 +19,7 @@ export interface AuthState {
     setNextVerificationResend: (date: DateTime) => void;
     setUser: (user: AuthenticatedUser) => void;
     setUserEmailConfirmed: (verified: boolean) => void;
+    can: (permission: string) => boolean;
     logout: () => void;
 }
 
@@ -27,7 +29,7 @@ export type AccountVerificationResendState =
     | 'sent'
     | 'error';
 
-export const useAuth = create<AuthState>((set) => ({
+export const useAuth = create<AuthState>((set, get) => ({
     user: null,
     accountVerificationResendState: 'ready',
     nextVerificationResend: null,
@@ -46,5 +48,7 @@ export const useAuth = create<AuthState>((set) => ({
             };
         });
     },
+    can: (permission: string) =>
+        get().user?.permissions.includes(permission) ?? false,
     logout: () => set({ user: null }),
 }));

@@ -20,7 +20,16 @@ export interface EventResponse {
     name: string;
     startDate: string;
     endDate: string;
+}
+
+export interface EventDetailedResponse {
+    id: string;
+    name: string;
+    startDate: string;
+    endDate: string;
     participantCount?: number;
+    spaceUsed?: number;
+    mediaCount?: number;
 }
 
 export interface EventShareableLinkResponse {
@@ -66,9 +75,17 @@ export type MediaSortOrder = 'NewestFirst' | 'OldestFirst';
 export const eventsApi = {
     createEvent: async (request: CreateEventRequest) =>
         fetchApi<EventResponse>('/api/events', 'POST', request),
-    getAllEvents: async () => fetchApi<EventResponse[]>('/api/events'),
+    getAllEvents: async (page: number = 1) =>
+        fetchApi<PagedResponse<EventDetailedResponse>>(
+            '/api/events',
+            'GET',
+            null,
+            {
+                params: { page },
+            },
+        ),
     getEvent: async (eventId: string) =>
-        fetchApi<EventResponse>(`/api/events/${eventId}`),
+        fetchApi<EventDetailedResponse>(`/api/events/${eventId}`),
     getEventDurationOptions: async () =>
         fetchApi<string[]>('/api/events/durations'),
 

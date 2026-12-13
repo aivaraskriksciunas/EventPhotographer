@@ -1,6 +1,6 @@
 ﻿using EventPhotographer.App.Events.Services;
 using EventPhotographer.App.Content.DTO;
-using EventPhotographer.Core.Attributes;
+using EventPhotographer.App.Authorization.Attributes;
 using Microsoft.AspNetCore.Mvc;
 using EventPhotographer.App.Content.Mappers;
 using FluentValidation;

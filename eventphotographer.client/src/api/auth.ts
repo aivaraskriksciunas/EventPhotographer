@@ -1,5 +1,11 @@
 import { fetchApi } from './client';
 
+export const Permissions = {
+    Events: {
+        Create: 'Permissions.Events.Create',
+    },
+};
+
 export interface LoginRequest {
     email: string;
     password: string;
@@ -17,6 +23,7 @@ export interface CurrentUserResponse {
     name: string;
     email: string;
     emailConfirmed: boolean;
+    permissions: string[];
 }
 
 export interface SendAccountVerificationResponse {

@@ -17,6 +17,8 @@ body {
 @import './components';
 @import './file-upload';
 @import './spinners';
+@import './toasts';
+@import './alerts';
 
 .lucide {
     width: 1em;
@@ -35,6 +37,13 @@ body {
         padding: var(--spacing-1) 0;
         display: flex;
         align-items: center;
+    }
+
+    .nav-link.disabled {
+        color: var(--color-text-lightest);
+        pointer-events: none;
+        user-select: none;
+        cursor: default;
     }
 
     .nav-link:hover {

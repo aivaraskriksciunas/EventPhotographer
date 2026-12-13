@@ -2,7 +2,7 @@
 using EventPhotographer.App.Events.DTO.Response;
 using EventPhotographer.App.Events.Mappers;
 using EventPhotographer.App.Events.Services;
-using EventPhotographer.Core.Attributes;
+using EventPhotographer.App.Authorization.Attributes;
 using EventPhotographer.Core.Extensions;
 using EventPhotographer.Core.Features.Events.Entities;
 using EventPhotographer.Core.Features.Users.Entities;

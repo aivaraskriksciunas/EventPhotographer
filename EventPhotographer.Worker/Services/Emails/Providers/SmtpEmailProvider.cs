@@ -5,7 +5,6 @@ using EventPhotographer.Worker.Configuration;
 using MailKit.Net.Smtp;
 using Microsoft.Extensions.Options;
 using MimeKit;
-using Org.BouncyCastle.Cms;
 using System.Text.RegularExpressions;
 
 internal class SmtpEmailProvider(
@@ -40,7 +39,7 @@ internal class SmtpEmailProvider(
             bb.TextBody = Regex.Replace(email.Body, "<.*?>", string.Empty);
             msg.Body = bb.ToMessageBody();
 
-            await smtp.SendAsync(msg);
+            await smtp.SendAsync(new SmtpSendRequest(msg));
         }
         finally
         {

@@ -67,6 +67,7 @@ public abstract class BaseIntegrationTest : IClassFixture<AppWebApplicationFacto
             Email = email,
             UserName = email,
             Name = "Test User",
+            EmailConfirmed = true,
         };
 
         return await EnsureUserRegisteredAsync(user, password);

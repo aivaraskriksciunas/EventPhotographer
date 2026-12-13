@@ -47,3 +47,11 @@
 .spinner {
     animation: spin 2s linear infinite;
 }
+
+.icon-row {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 0.25rem;
+}

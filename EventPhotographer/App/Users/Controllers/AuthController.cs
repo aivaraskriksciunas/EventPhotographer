@@ -55,7 +55,7 @@ public class AuthController : ApiController
             return Unauthorized();
         }
 
-        return Ok(UserMapper.ToLoginResponseDto(user));
+        return Ok(UserMapper.ToLoginResponseDto(user, User.Claims));
     }
 
     [Route("register")]
@@ -84,7 +84,7 @@ public class AuthController : ApiController
         await _signInManager.SignInAsync(user, false);
         await verifyCommandHandler.HandleAsync(new StartAccountVerification { User = user });
 
-        return Ok(UserMapper.ToLoginResponseDto(user));
+        return Ok(UserMapper.ToLoginResponseDto(user, User.Claims));
     }
 
     [Route("logout")]
@@ -108,6 +108,6 @@ public class AuthController : ApiController
             return Unauthorized();
         }
 
-        return Ok(UserMapper.ToLoginResponseDto(user));
+        return Ok(UserMapper.ToLoginResponseDto(user, User.Claims));
     }
 }

@@ -34,7 +34,7 @@ internal class ValidateMediaCommandHandler(
             .Where(m => m.Id == command.Id)
             .Where(m => m.ParticipantId == command.Participant.Id)
             .Include(m => m.Files)
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
         if (media == null)
         {
             return Error.NotFound;
@@ -51,7 +51,7 @@ internal class ValidateMediaCommandHandler(
 
         if (media.Status == MediaStatus.NeedsValidation)
         {
-            await bus.PubSub.PublishAsync(new ValidateUploadedFileMessage { MediaFileId = media.Id });
+            await bus.PubSub.PublishAsync(new ValidateUploadedFileMessage { MediaFileId = media.Id }, cancellationToken);
         }
 
         return media;

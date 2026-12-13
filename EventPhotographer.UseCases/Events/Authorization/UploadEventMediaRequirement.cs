@@ -12,8 +12,7 @@ internal class UploadEventMediaRequirementHandler
 {
     public override async Task<AuthorizationResult> HandleAsync(Event @event, UploadEventMediaRequirement requirement)
     {
-        if (DateTime.UtcNow <= @event.StartDate
-            || DateTime.UtcNow >= @event.EndDate.AddDays(1))
+        if (!EventLimitationsService.IsEventUploadOpen(@event))
         {
             return AuthorizationResult.Failure();
         }

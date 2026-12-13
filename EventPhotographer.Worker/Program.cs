@@ -5,16 +5,14 @@ using EventPhotographer.UseCases;
 using EventPhotographer.Worker;
 using EventPhotographer.Worker.Configuration;
 using EventPhotographer.Worker.Startup;
-using Sentry.Extensions.Logging;
 
 var builder = Host.CreateApplicationBuilder(args);
 
-builder.Services.Configure<SentryLoggingOptions>(builder.Configuration.GetSection("Sentry"));
+builder.UseSentry();
+
 builder.Services.Configure<WhatsAppConfiguration>(builder.Configuration.GetSection("WhatsApp"));
 builder.Services.Configure<ObjectStorageConfiguration>(builder.Configuration.GetSection("ObjectStorage"));
 builder.Services.Configure<SmtpConfiguration>(builder.Configuration.GetSection("Smtp"));
-
-builder.Logging.AddSentry();
 
 // Database
 string connectionString = builder.Configuration.GetConnectionString("DefaultConnection")

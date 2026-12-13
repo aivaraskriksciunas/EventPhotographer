@@ -1,7 +1,7 @@
 ﻿namespace EventPhotographer.Hubs;
 
 using Microsoft.AspNetCore.SignalR;
-using EventPhotographer.Core.Attributes;
+using EventPhotographer.App.Authorization.Attributes;
 using EventPhotographer.App.Events.Services;
 using EventPhotographer.Core.Features.Content.Entities;
 

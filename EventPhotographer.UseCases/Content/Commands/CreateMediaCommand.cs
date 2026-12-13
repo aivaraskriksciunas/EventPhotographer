@@ -10,6 +10,7 @@ using EventPhotographer.Core.Util;
 using EventPhotographer.UseCases.Common;
 using EventPhotographer.UseCases.Common.Authorization;
 using EventPhotographer.UseCases.Common.Commands;
+using EventPhotographer.UseCases.Events;
 using EventPhotographer.UseCases.Events.Authorization;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -21,13 +22,13 @@ public record CreateMediaCommand :
     ICommand<CreateMediaResult>,
     IRequiresResourceAuthorization
 {
-    public required Participant Participant;
+    public required Participant Participant { get; init; }
 
-    public required Event Event;
+    public required Event Event { get; init; }
 
-    public required string FileType;
+    public required string FileType { get; init; }
 
-    public required long FileSize;
+    public required long FileSize { get; init; }
 
     public IEntity GetAuthorizationResource() => Event;
 
@@ -39,11 +40,11 @@ public record CreateMediaCommand :
 
 public record CreateMediaResult
 {
-    public required Media Media;
+    public required Media Media { get; init; }
 
-    public required MediaFile MediaFile;
+    public required MediaFile MediaFile { get; init; }
 
-    public required string? UploadUrl;
+    public required string? UploadUrl { get; set; }
 }
 
 internal class CreateMediaValidator : AbstractValidator<CreateMediaCommand>
@@ -68,17 +69,19 @@ internal class CreateMediaValidator : AbstractValidator<CreateMediaCommand>
 internal class CreateMediaHandler(
     AppDbContext db,
     MediaStorageService mediaStorageService,
+    EventLimitationsService eventLimitations,
     IBus bus,
     IOptions<ObjectStorageConfiguration> options) : 
     ICommandHandler<CreateMediaCommand, CreateMediaResult>
 {
     public async Task<Result<CreateMediaResult>> HandleAsync(CreateMediaCommand command, CancellationToken cancellationToken = default)
     {
+        if (await eventLimitations.CanUploadMediaAsync(command.Event) == false)
+            return EventErrors.SpaceQuotaExceeded;
+
         var fileTypeInfo = FileContentTypeReader.GetFileTypeFromMimeType(command.FileType);
         if (fileTypeInfo is null)
-        {
-            return new Error("FileTypeNotAllowed");
-        }
+            return ContentErrors.FileTypeNotAllowed;
 
         var key = Guid.NewGuid().ToString() + fileTypeInfo.Extension;
 
@@ -117,7 +120,7 @@ internal class CreateMediaHandler(
         await db.AddAsync(mediaFile, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 
-        await bus.PubSub.PublishAsync(new ValidateUploadedFileMessage { MediaFileId = mediaFile.Id, DelayValidationMs = 5000 });
+        await bus.PubSub.PublishAsync(new ValidateUploadedFileMessage { MediaFileId = mediaFile.Id, DelayValidationMs = 5000 }, cancellationToken);
 
         return new CreateMediaResult
         {

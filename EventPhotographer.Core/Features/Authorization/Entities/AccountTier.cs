@@ -3,7 +3,7 @@ using EventPhotographer.Core.Util;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 
-namespace EventPhotographer.Core.Entities.AccountPolicies;
+namespace EventPhotographer.Core.Entities.Authorization;
 
 [EntityTypeConfiguration(typeof(UUIDEntityConfiguration<AccountTier>))]
 public class AccountTier : IEntity

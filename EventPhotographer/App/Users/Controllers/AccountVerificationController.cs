@@ -47,7 +47,8 @@ public class AccountVerificationController(
     [Route("Verify")]
     public async Task<ActionResult> Verify(
         [FromQuery] string token,
-        [FromServices] ICommandHandler<ValidateAccount, User> commandHandler)
+        [FromServices] ICommandHandler<ValidateAccount, User> commandHandler,
+        [FromServices] SignInManager<User> signInManager)
     {
         var result = await commandHandler.HandleAsync(new ValidateAccount
         {
@@ -58,6 +59,8 @@ public class AccountVerificationController(
         {
             return result.ToProblemDetailsResult();
         }
+
+        await signInManager.RefreshSignInAsync(result.Value);
 
         return Ok();
     }

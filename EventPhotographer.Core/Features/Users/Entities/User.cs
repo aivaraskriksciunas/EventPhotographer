@@ -1,4 +1,4 @@
-﻿using EventPhotographer.Core.Entities.AccountPolicies;
+﻿using EventPhotographer.Core.Entities.Authorization;
 using EventPhotographer.Core.Features.Emails.Entities;
 using Microsoft.AspNetCore.Identity;
 using System.Collections.ObjectModel;

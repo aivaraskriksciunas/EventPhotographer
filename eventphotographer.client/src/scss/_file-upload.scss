@@ -74,3 +74,12 @@
         font-weight: 200;
     }
 }
+
+.uploaded-file.card-danger {
+    color: var(--color-danger);
+
+    .uploaded-file__image {
+        background-color: var(--color-danger-background);
+        color: var(--color-danger);
+    }
+}

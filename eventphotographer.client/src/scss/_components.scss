@@ -91,12 +91,12 @@ a {
     }
 }
 
-.card-success {
+.card.card-success {
     background-color: var(--color-success-background);
     border-bottom: 2px solid var(--color-success);
 }
 
-.card-error {
+.card.card-danger {
     background-color: var(--color-danger-background);
     border-bottom: 2px solid var(--color-danger);
 }

@@ -1,0 +1,30 @@
+.toast {
+    --bs-toast-bg: var(--color-background);
+    --bs-toast-header-bg: var(--color-background);
+    border: 0;
+    border-left: 4px solid var(--color-primary);
+    color: var(--color-text);
+    box-shadow: var(--bs-box-shadow-lg);
+}
+
+.toast-header {
+    border-bottom: 0;
+    padding-bottom: 0;
+    font-weight: 500;
+}
+
+.toast-success {
+    border-color: var(--color-success);
+
+    .toast-header {
+        color: var(--color-success);
+    }
+}
+
+.toast-danger {
+    border-color: var(--color-danger);
+
+    .toast-header {
+        color: var(--color-danger);
+    }
+}

@@ -1,6 +1,8 @@
 ﻿using EventPhotographer.App.Events.DTO;
 using EventPhotographer.App.Events.DTO.Response;
+using EventPhotographer.Core.Features.Emails.Entities;
 using EventPhotographer.Core.Features.Events.Entities;
+using EventPhotographer.Core.Features.Users.Entities;
 using EventPhotographer.Tests.Fakes.Events;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
@@ -35,6 +37,36 @@ public class EventsTests : BaseIntegrationTest
         Assert.Equal(1, await Db.Events.CountAsync());
     }
 
+    [Fact]
+    public async Task CreateEvent_DenyWithoutValidEmail()
+    {
+        // Arrange 
+        var user = new User
+        {
+            Email = "test@test.com",
+            UserName = "test@test.com",
+            Name = "Test User",
+            EmailConfirmed = false,
+        };
+        await Db.Users.AddAsync(user);
+        await Db.SaveChangesAsync();
+
+        var request = new EventDto
+        {
+            Name = "Test event",
+            StartDate = DateTime.Now,
+            EventDuration = EventDuration.OneDay.ToString(),
+        };
+
+        // Act
+        var client = await GetClientWithAuthAsync(user);
+        var response = await client.PostAsJsonAsync("/api/Events", request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(0, await Db.Events.CountAsync());
+    }
+
     public static IEnumerable<object[]> GetInvalidCreateEventData()
     {
         var list = new List<object[]>
@@ -54,7 +86,8 @@ public class EventsTests : BaseIntegrationTest
     public async Task CreateEvent_WithInvalidData(object request)
     {
         // Act
-        var response = await Client.PostAsJsonAsync("/api/Events", request);
+        var client = await GetClientWithAuthAsync(await CreateUserAsync());
+        var response = await client.PostAsJsonAsync("/api/Events", request);
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

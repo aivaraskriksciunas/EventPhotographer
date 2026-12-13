@@ -5,8 +5,7 @@ using EventPhotographer.Core.Features.Content.Entities;
 using EventPhotographer.Core.Features.Content.Messages;
 using EventPhotographer.Core.Features.Content.Services;
 using Microsoft.EntityFrameworkCore;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Processing;
+using System.Diagnostics;
 
 namespace EventPhotographer.Worker.Jobs;
 
@@ -23,7 +22,7 @@ internal class GenerateThumbnailJob(
             .Where(f => f.Id == mediaFileId)
             .Include(f => f.Media)
             .FirstOrDefaultAsync();
-        if (mediaFile == null || !FileContentTypeReader.IsImage(mediaFile.MimeType))
+        if (mediaFile == null || !IsSupportedMimeType(mediaFile.MimeType))
         {
             return;
         }
@@ -39,23 +38,47 @@ internal class GenerateThumbnailJob(
             return;
         }
 
-        var path = $"thumbnails/{mediaFile.Id}.png";
-        ulong fileSize = 0;
+        var tempDir = Path.Combine(Path.GetTempPath(), "EventPhotographer", "Thumbnails");
+        Directory.CreateDirectory(tempDir);
 
-        using (var image = await Image.LoadAsync(storageResponse.ResponseStream))
+        var inputPath = Path.Combine(tempDir, $"{Guid.NewGuid()}{Path.GetExtension(mediaFile.Path)}");
+        var thumbPath = Path.Combine(tempDir, $"{Guid.NewGuid()}_thumbnail.png");
+        var thumbStoragePath = $"thumbnails/{mediaFile.Id}.png";
+        ulong thumbFileSize = 0;
+
+        try
         {
-            image.Mutate(x => x.Resize(new ResizeOptions
+            await using (var stream = File.Create(inputPath))
             {
-                Size = new Size(400, 400),
-                Mode = ResizeMode.Max,
-                Position = AnchorPositionMode.Center,
-            }));
+                await storageResponse.ResponseStream.CopyToAsync(stream);
+            }
 
-            using var stream = new MemoryStream();
-            await image.SaveAsPngAsync(stream);
-            fileSize = (ulong)stream.Length;
+            var psi = new ProcessStartInfo
+            {
+                FileName = "/usr/bin/ffmpeg",
+                Arguments = $"-y -i \"{inputPath}\" -vf \"scale=300:300:force_original_aspect_ratio=increase,crop=300:300\" -frames:v 1 \"{thumbPath}\"",
+                RedirectStandardError = true,
+                UseShellExecute = false,
+            };
 
-            await storageService.UploadFile(stream, MimeType, path);
+            using var process = Process.Start(psi)!;
+            var stderr = await process.StandardError.ReadToEndAsync();
+
+            await process.WaitForExitAsync();
+            if (process.ExitCode != 0)
+            {
+                throw new Exception($"FFmpeg exited with code {process.ExitCode}. Stderr: {stderr}");
+            }
+
+            await using var thumbStream = File.OpenRead(thumbPath);
+            thumbFileSize = (ulong)thumbStream.Length;
+
+            await storageService.UploadFile(thumbStream, MimeType, thumbStoragePath);
+        }
+        finally
+        {
+            File.Delete(inputPath);
+            File.Delete(thumbPath);
         }
 
         var thumbnailFile = new MediaFile
@@ -63,8 +86,8 @@ internal class GenerateThumbnailJob(
             Media = mediaFile.Media,
             MimeType = MimeType,
             FileType = MediaFileType.Thumbnail,
-            FileSize = (ulong)fileSize,
-            Path = path,
+            FileSize = thumbFileSize,
+            Path = thumbStoragePath,
         };
 
         await db.AddAsync(thumbnailFile);
@@ -75,5 +98,11 @@ internal class GenerateThumbnailJob(
             MediaId = thumbnailFile.MediaId,
             ThumbnailFileId = thumbnailFile.Id,
         });
+    }
+
+    private bool IsSupportedMimeType(string mimeType)
+    {
+        return FileContentTypeReader.IsImage(mimeType)
+            || FileContentTypeReader.IsVideo(mimeType);
     }
 }

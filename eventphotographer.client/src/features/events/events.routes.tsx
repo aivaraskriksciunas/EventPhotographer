@@ -3,6 +3,8 @@ import ListEventsPage from './pages/ListEventsPage';
 import { eventsApi } from '@/api/events';
 import ViewEventPage from './pages/ViewEventPage';
 import DashboardLayout from '@/layouts/DashboardLayout';
+import { Permissions } from '@/api/auth';
+import { requirePermissionFactory } from '@/utils/middleware';
 
 export const eventsRoutes: RouteObject[] = [
     {
@@ -12,10 +14,13 @@ export const eventsRoutes: RouteObject[] = [
             {
                 path: '',
                 element: <ListEventsPage />,
-                loader: eventsApi.getAllEvents,
+                loader: async () => eventsApi.getAllEvents(1),
             },
             {
                 path: 'new',
+                middleware: [
+                    requirePermissionFactory(Permissions.Events.Create),
+                ],
                 lazy: {
                     Component: async () =>
                         (await import('./pages/NewEventPage')).default,

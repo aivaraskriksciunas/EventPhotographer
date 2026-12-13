@@ -1,6 +1,6 @@
 import { FileUploadHandler } from '@/api/utils/FileUploadHandler';
 import { mediaApi } from '@/api/media';
-import axios, { AxiosProgressEvent } from 'axios';
+import axios, { AxiosError, AxiosProgressEvent } from 'axios';
 
 export class EventMediaUploadHandler extends FileUploadHandler {
     public constructor(file: File) {
@@ -14,12 +14,8 @@ export class EventMediaUploadHandler extends FileUploadHandler {
                 this.file.type,
                 this.file.size,
             );
-        } catch {
-            this.emitErrorEvent(
-                new Error(
-                    'File size is too large. Maximum allowed size is 50MB.',
-                ),
-            );
+        } catch (err: any | AxiosError) {
+            this.emitErrorEvent(err);
 
             return null;
         }

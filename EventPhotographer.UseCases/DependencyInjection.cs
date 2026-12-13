@@ -46,6 +46,8 @@ public static class DependencyInjection
         );
 
         // Register queries
+        services.AddScoped<EventLimitationsService>();
+        services.AddScoped<EventAccess>();
         services.AddScoped<EventQueryService>();
 
         services.AddValidatorsFromAssemblyContaining<AuthorizationService>(ServiceLifetime.Scoped, includeInternalTypes: true);

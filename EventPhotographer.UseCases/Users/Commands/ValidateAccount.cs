@@ -37,6 +37,7 @@ internal class ValidateAccountHandler(
 
         verification.ValidatedAt = DateTime.UtcNow;
         user.EmailConfirmed = true;
+        
 
         await db.SaveChangesAsync(cancellationToken);
 

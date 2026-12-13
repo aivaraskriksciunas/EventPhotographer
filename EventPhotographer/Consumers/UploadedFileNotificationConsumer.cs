@@ -19,7 +19,7 @@ internal class UploadedFileNotificationConsumer(
         var mediaFile = await db.MediaFiles
             .Where(m => m.Id == message.MediaFileId)
             .Include(m => m.Media)
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
 
         if (mediaFile == null)
         {
@@ -39,7 +39,7 @@ internal class UploadedFileNotificationConsumer(
         var mediaFile = await db.MediaFiles
             .Where(m => m.Id == message.ThumbnailFileId)
             .Include(m => m.Media)
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
 
         if (mediaFile == null)
         {

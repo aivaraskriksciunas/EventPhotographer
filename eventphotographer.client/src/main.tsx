@@ -8,13 +8,16 @@ import 'bootstrap';
 import './i18n.js';
 import ServicesWrapper from './components/ServicesWrapper.js';
 import FileUploaderWrapper from './components/FileUploaderWrapper.js';
+import ToastNotificationWrapper from './components/ToastNotificationWrapper.js';
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <ServicesWrapper>
-            <FileUploaderWrapper>
-                <RouterProvider router={router} />
-            </FileUploaderWrapper>
+            <ToastNotificationWrapper>
+                <FileUploaderWrapper>
+                    <RouterProvider router={router} />
+                </FileUploaderWrapper>
+            </ToastNotificationWrapper>
         </ServicesWrapper>
     </StrictMode>,
 );

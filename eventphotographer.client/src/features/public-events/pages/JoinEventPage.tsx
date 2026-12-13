@@ -15,7 +15,6 @@ export default function JoinEventPage() {
     const { user } = useAuth();
     const link = useLoaderData();
     const navigate = useNavigate();
-    console.log(link);
 
     const initialValues = { code: link?.code || '', name: user?.name ?? '' };
     const validationSchema = Yup.object({

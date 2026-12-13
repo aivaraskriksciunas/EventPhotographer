@@ -1,4 +1,5 @@
-﻿using EventPhotographer.App.Events.DTO;
+﻿using EventPhotographer.Core.Features.Authorization;
+using EventPhotographer.App.Events.DTO;
 using EventPhotographer.App.Events.DTO.Response;
 using EventPhotographer.App.Events.Mappers;
 using EventPhotographer.Core.Extensions;
@@ -8,7 +9,6 @@ using EventPhotographer.UseCases.Common.Commands;
 using EventPhotographer.UseCases.Common.Queries;
 using EventPhotographer.UseCases.Events;
 using EventPhotographer.UseCases.Events.Commands;
-using EventPhotographer.UseCases.Events.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -23,48 +23,44 @@ public class EventsController(
     [HttpGet]
     [Route("{id:guid}")]
     [Authorize]
-    public async Task<ActionResult<EventResponseDto>> Get(Guid id)
+    public async Task<ActionResult<EventDetailModel>> Get(Guid id)
     {
         var user = await userManager.GetUserAsync(User);
-        var result = await queryService.GetEventAsync(id, user!);
+        var result = await queryService.GetDetailedEventAsync(id, user!);
         if (!result.IsSuccess)
         {
             return result.ToProblemDetailsResult();
         }
 
-        return Ok(EventMapper.CreateResponseDto(result.Value));
+        return Ok(result.Value);
     }
 
     [HttpGet]
     [Route("")]
     [Authorize]
-    public async Task<ActionResult<IEnumerable<EventResponseDto>>> GetAll(
-        [FromServices] IQueryHandler<GetUserEventsQuery, IEnumerable<EventListModel>> queryHandler)
+    public async Task<ActionResult<PagedResult<EventDetailModel>>> GetAll(
+        [FromQuery] int page = 1,
+        CancellationToken cancellationToken = default)
     {
         var user = await userManager.GetUserAsync(User);
-        var result = await queryHandler.QueryAsync(new GetUserEventsQuery
+        var result = await queryService.GetEventListAsync(new GetUserEventsQuery
         {
             User = user!,
-        });
+            Page = page,
+            PageSize = 8,
+        }, cancellationToken);
 
         if (!result.IsSuccess)
         {
             return result.ToProblemDetailsResult();
         }
-
-        return Ok(result.Value.Select(e => new EventResponseDto
-        {
-            Id = e.Id,
-            Name = e.Name,
-            StartDate = e.StartDate,
-            EndDate = e.EndDate,
-            ParticipantCount = e.ParticipantCount,
-        }));
+       
+        return Ok(result.Value);
     }
 
     [HttpPost]
     [Route("")]
-    [Authorize]
+    [Authorize(Policy = Permissions.Events.Create)]
     public async Task<ActionResult<EventResponseDto>> Create(
         [FromBody] EventDto resource,
         [FromServices] ICommandHandler<CreateEvent, Event> commandHandler)
@@ -96,10 +92,11 @@ public class EventsController(
     public async Task<ActionResult<EventResponseDto>> Update(
         Guid id,
         [FromBody] EventDto resource,
+        [FromServices] EventAccess eventAccess,
         [FromServices] ICommandHandler<UpdateEvent, Event> commandHandler)
     {
         var user = await userManager.GetUserAsync(User);
-        var entityResult = await queryService.GetEventAsync(id, user!);
+        var entityResult = await eventAccess.GetEventAsync(id, user!);
         if (!entityResult.IsSuccess)
         {
             return entityResult.ToProblemDetailsResult();

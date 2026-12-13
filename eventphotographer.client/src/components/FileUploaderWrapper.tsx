@@ -7,6 +7,8 @@ import {
     uploadNotificationsApi,
 } from '@/api/upload-notifications';
 import { useTranslation } from 'react-i18next';
+import axios, { AxiosError } from 'axios';
+import { useNotifications } from '@/state/notifications';
 
 const uploadConcurrency = 2;
 
@@ -16,6 +18,7 @@ export default function FileUploaderWrapper({
     children: React.ReactNode;
 }) {
     const { t } = useTranslation();
+    const notifications = useNotifications();
     const fileQueue = useFileUploadState(
         useShallow((state) => state.fileQueue),
     );
@@ -88,8 +91,42 @@ export default function FileUploaderWrapper({
         }
 
         setFileState(file, 'uploading');
-        file.uploadHandler.onError((err) => {
-            setFileState(file, 'failed', { message: err.message });
+        file.uploadHandler.onError((err: Error | AxiosError) => {
+            console.log(err);
+
+            if (!axios.isAxiosError(err)) {
+                setFileState(file, 'failed', { message: t('Unknown error') });
+                notifications.addNotification({
+                    title: 'Unknown error',
+                    message:
+                        'An unexpected error ocurred while uploading your file. Please try again.',
+                });
+
+                return;
+            }
+
+            if (
+                err.status === 400 &&
+                err.response?.data?.detail === 'Event.SpaceQuotaExceeded'
+            ) {
+                setFileState(file, 'failed', {
+                    message: t('Event quota exceeded'),
+                });
+                notifications.addNotification({
+                    title: 'Quota exceeded',
+                    message:
+                        'This event has exceeded its maximum disk space quota. No more files can be uploaded.',
+                });
+
+                return;
+            }
+
+            setFileState(file, 'failed', { message: t('Unknown error') });
+            notifications.addNotification({
+                title: 'Unknown error',
+                message:
+                    'An unexpected error ocurred. Double check your file and try uploading again.',
+            });
         });
         file.uploadHandler.onProgress((progress: number) => {
             setFileProgress(file, progress);

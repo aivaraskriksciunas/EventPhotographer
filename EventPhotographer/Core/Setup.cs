@@ -1,15 +1,14 @@
-﻿using EventPhotographer.App.AccountPolicies;
+﻿using EventPhotographer.App.Authorization;
 using EventPhotographer.App.Content;
 using EventPhotographer.App.Events;
-using EventPhotographer.App.Events.Authorization;
 using EventPhotographer.App.MessagingIntegrations;
 using EventPhotographer.App.Users;
-using EventPhotographer.Core.Attributes;
 using EventPhotographer.Core.Configuration;
 using EventPhotographer.Core.Exceptions;
 using EventPhotographer.Core.Features.Users.Entities;
 using EventPhotographer.Core.Middleware;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 
@@ -21,7 +20,7 @@ public static class Setup
     {
         services.AddEventsModule();
         services.AddUsersModule();
-        services.AddAccountPoliciesModule();
+        services.AddAuthorizationModule();
         services.AddContentModule();
         services.AddMessagingIntegrationsModule();
 
@@ -65,14 +64,19 @@ public static class Setup
             options.SlidingExpiration = true;
             options.ExpireTimeSpan = TimeSpan.FromDays(30);
             options.Cookie.Name = "AuthenticationCookie";
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            };
         });
 
         services.AddDataProtection()
             .PersistKeysToDbContext<AppDbContext>()
             .SetApplicationName("EventPhotographer");
 
-        services.AddAuthorizationBuilder()
-            .AddPolicy(ActiveParticipantRequiredAttribute.POLICY_NAME, policy => policy.Requirements.Add(new IsActiveParticipantRequirement()));
+        services.AddAuthorization(AccountPolicies.Configure);
+        services.AddTransient<IAuthorizationPolicyProvider, AppAuthorizationPolicyProvider>();
 
         return services;
     }

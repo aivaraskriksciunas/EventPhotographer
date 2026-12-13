@@ -1,4 +1,4 @@
-﻿namespace EventPhotographer.Core.Entities.AccountPolicies;
+﻿namespace EventPhotographer.Core.Entities.Authorization;
 
 public enum AccountTierType
 {
