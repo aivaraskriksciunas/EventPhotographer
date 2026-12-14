@@ -9,7 +9,7 @@ namespace EventPhotographer.App.Users.Mappers;
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
 public static partial class UserMapper
 {
-    public static UserLoginResponseDto ToLoginResponseDto(User user, IEnumerable<Claim>? Claims = null)
+    public static UserLoginResponseDto ToLoginResponseDto(User user, IEnumerable<string>? permissions = null)
     {
         return new UserLoginResponseDto
         {
@@ -17,9 +17,7 @@ public static partial class UserMapper
             Name = user.Name,
             Email = user.Email ?? "",
             EmailConfirmed = user.EmailConfirmed,
-            Permissions = Claims?.Select(c => c.Value)
-                .Where(c => c.StartsWith(Permissions.ClaimPrefix, System.StringComparison.InvariantCulture)) 
-                ?? new List<string>(),
+            Permissions = permissions ?? new List<string>(),
         };
     }
 }

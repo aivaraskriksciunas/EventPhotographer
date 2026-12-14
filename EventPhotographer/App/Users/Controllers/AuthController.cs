@@ -2,6 +2,7 @@
 using EventPhotographer.App.Users.Dto.Response;
 using EventPhotographer.App.Users.Mappers;
 using EventPhotographer.Core;
+using EventPhotographer.Core.Features.Authorization;
 using EventPhotographer.Core.Features.Users.Entities;
 using EventPhotographer.UseCases.Common.Commands;
 using EventPhotographer.UseCases.Users.Commands;
@@ -9,24 +10,16 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace EventPhotographer.App.Users.Controllers;
 
-public class AuthController : ApiController
+public class AuthController(
+    UserManager<User> userManager,
+    SignInManager<User> signInManager,
+    PermissionsProvider permissionsProvider) 
+    : ApiController
 {
-    private readonly UserManager<User> _userManager;
-
-    private readonly SignInManager<User> _signInManager;
-
-    public AuthController(
-        AppDbContext context,
-        UserManager<User> userManager,
-        SignInManager<User> signInManager)
-    {
-        _userManager = userManager;
-        _signInManager = signInManager;
-    }
-
     [Route("login")]
     [HttpPost]
     public async Task<ActionResult<UserLoginResponseDto>> Login(
@@ -35,15 +28,15 @@ public class AuthController : ApiController
     {
         await validator.ValidateAndThrowAsync(loginRequest);
 
-        var user = await _userManager.FindByEmailAsync(loginRequest.Email);
+        var user = await userManager.FindByEmailAsync(loginRequest.Email);
 
         if (user == null
-            || !await _signInManager.CanSignInAsync(user))
+            || !await signInManager.CanSignInAsync(user))
         {
             return Unauthorized();
         }
 
-        var signInResult = await _signInManager.PasswordSignInAsync(
+        var signInResult = await signInManager.PasswordSignInAsync(
             user,
             loginRequest.Password,
             loginRequest.RememberMe,
@@ -55,7 +48,7 @@ public class AuthController : ApiController
             return Unauthorized();
         }
 
-        return Ok(UserMapper.ToLoginResponseDto(user, User.Claims));
+        return Ok(UserMapper.ToLoginResponseDto(user, await permissionsProvider.GetUserPermissionsAsync(user)));
     }
 
     [Route("register")]
@@ -75,16 +68,16 @@ public class AuthController : ApiController
             EmailConfirmed = false,
         };
 
-        var result = await _userManager.CreateAsync(user, request.Password);
+        var result = await userManager.CreateAsync(user, request.Password);
         if (!result.Succeeded)
         {
             return BadRequest(result.Errors);
         }
 
-        await _signInManager.SignInAsync(user, false);
+        await signInManager.SignInAsync(user, false);
         await verifyCommandHandler.HandleAsync(new StartAccountVerification { User = user });
 
-        return Ok(UserMapper.ToLoginResponseDto(user, User.Claims));
+        return Ok(UserMapper.ToLoginResponseDto(user, await permissionsProvider.GetUserPermissionsAsync(user)));
     }
 
     [Route("logout")]
@@ -92,7 +85,7 @@ public class AuthController : ApiController
     [Authorize]
     public async Task<ActionResult> Logout()
     {
-        await _signInManager.SignOutAsync();
+        await signInManager.SignOutAsync();
 
         return Ok();
     }
@@ -102,12 +95,16 @@ public class AuthController : ApiController
     [Authorize]
     public async Task<ActionResult<UserLoginResponseDto>> GetUser()
     {
-        var user = await _userManager.GetUserAsync(User);
+        var user = await userManager.GetUserAsync(User);
         if (user == null)
         {
             return Unauthorized();
         }
 
-        return Ok(UserMapper.ToLoginResponseDto(user, User.Claims));
+        var permissions = User.Claims?
+            .Select(c => c.Value)
+            .Where(c => c.StartsWith(Permissions.ClaimPrefix, System.StringComparison.InvariantCulture));
+
+        return Ok(UserMapper.ToLoginResponseDto(user, permissions));
     }
 }

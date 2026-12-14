@@ -9,7 +9,7 @@ namespace EventPhotographer.App.Authorization;
 
 internal sealed class PermissionsClaimTransformation(
     UserManager<User> userManager,
-    IEnumerable<IPermissionRule> rules) 
+    PermissionsProvider permissionsProvider) 
     : IClaimsTransformation
 {
     public async Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal principal)
@@ -22,8 +22,7 @@ internal sealed class PermissionsClaimTransformation(
 
         var claimsIdentity = new ClaimsIdentity();
 
-        var permissionClaims = rules.SelectMany(r => r.GetPermissions(user))
-            .Distinct()
+        var permissionClaims = (await permissionsProvider.GetUserPermissionsAsync(user))
             .Select(p => new Claim(AccountClaims.Permission, p));
 
         claimsIdentity.AddClaims(permissionClaims);

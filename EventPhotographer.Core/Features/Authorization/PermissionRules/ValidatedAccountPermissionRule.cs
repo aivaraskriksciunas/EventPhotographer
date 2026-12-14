@@ -2,7 +2,7 @@
 
 namespace EventPhotographer.Core.Features.Authorization.PermissionRules;
 
-public class ValidatedAccountPermissionRule : IPermissionRule
+internal class ValidatedAccountPermissionRule : IPermissionRule
 {
     public IEnumerable<string> GetPermissions(User user)
     {

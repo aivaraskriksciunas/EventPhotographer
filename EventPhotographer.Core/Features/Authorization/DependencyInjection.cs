@@ -11,5 +11,6 @@ internal static class DependencyInjection
     public static void AddAuthorizationServices(this IServiceCollection services)
     {
         services.AddScoped<IPermissionRule, ValidatedAccountPermissionRule>();
+        services.AddScoped<PermissionsProvider>();
     }
 }
